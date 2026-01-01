@@ -141,7 +141,18 @@ def update_year_slider(indicator, scenario, level):
 
     years = da["year"].astype(int).values
     y0, y1 = int(years.min()), int(years.max())
-    marks = {int(y): str(int(y)) for y in years[:: (5 if len(years) > 60 else 1)]}
+
+    # atzīmes ik pēc 5 gadiem (vai katru, ja īss periods)
+    step = 5 if len(years) > 60 else 1
+    marks = {int(y): str(int(y)) for y in years[::step]}
+
+    # garantē, ka redzams gan min, gan max
+    marks[y0] = str(y0)
+    marks[y1] = str(y1)
+
+    # sakārto pēc atslēgas
+    marks = dict(sorted(marks.items()))
+
     return y0, y1, y0, marks
 
 
