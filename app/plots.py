@@ -10,9 +10,18 @@ def make_map_figure(da, year, colorscale, colorbar_title, title):
     lon = fr["lon"].values
     z = fr.values
 
-    # Automātiska krāsu skalas robežu noteikšana, ignorējot NaN vērtības
-    zmin = float(np.nanmin(z)) if np.isfinite(np.nanmin(z)) else 0.0
-    zmax = float(np.nanmax(z)) if np.isfinite(np.nanmax(z)) else 1.0
+    # Aprēķina robežas (ignorē NaN) un nodrošina loģisku krāsu skalas diapazonu.
+    zmin_raw = float(np.nanmin(z)) if np.isfinite(np.nanmin(z)) else 0.0
+    zmax_raw = float(np.nanmax(z)) if np.isfinite(np.nanmax(z)) else 0.0
+
+    # HWdays/HWI interpretācijā negatīvas vērtības nav sagaidāmas -> apgriež zem 0.
+    zmin = max(0.0, zmin_raw)
+    zmax = max(0.0, zmax_raw)
+
+    # Ja visā kartē vērtības ir vienādas (piemēram, 0), Plotly automātiski izpleš skalu ap nulli.
+    # Lai krāsa un colorbar būtu korekti (min=0), izveido diapazonu.
+    if np.isclose(zmin, zmax):
+        zmax = zmin + 1.0  # piemēram, 0..1
 
     fig = go.Figure([go.Heatmap(
         x=lon, y=lat, z=z,
